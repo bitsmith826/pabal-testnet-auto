@@ -1,0 +1,12 @@
+[
+  {
+    "name": "Account 1",
+    "privateKey": "0xYOUR_PRIVATE_KEY_HERE",
+    "xHandle": "your_x_username",
+    "refCode": "",
+    "postUrl": "",
+    "horseName": "PabalRider1",
+    "horseCoat": 0,
+    "spurCount": 1
+  }
+]
