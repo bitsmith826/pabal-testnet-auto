@@ -161,11 +161,23 @@ export class PabalClient {
       throw new Error('Invalid private key');
     }
     const wallet = new ethers.Wallet(privateKey.trim(), this.provider);
-    await this.request('/api/me');
-    const { message } = await this.request('/api/auth/challenge', { address: wallet.address });
-    const signature = await wallet.signMessage(message);
-    const verified = await this.request('/api/auth/verify', { signature });
-    return { wallet, session: verified };
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        this.cookies.clear();
+        await this.request('/api/me');
+        const { message } = await this.request('/api/auth/challenge', { address: wallet.address });
+        const signature = await wallet.signMessage(message);
+        const verified = await this.request('/api/auth/verify', { signature });
+        return { wallet, session: verified };
+      } catch (err) {
+        if (attempt === 0 && err?.status === 401) {
+          await sleep(1200);
+          continue;
+        }
+        throw err;
+      }
+    }
   }
 
   // ---------- Farm & Quests ----------
